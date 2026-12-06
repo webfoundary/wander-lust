@@ -1,1 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wanderlust - AI Travel Planner</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #0f766e;
+            --secondary: #f0fdfa;
+        }
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .animate-slide-in {
+            animation: slideInRight 0.6s ease-out forwards;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #0f766e;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Map Marker Pulse */
+        .marker-pulse {
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        
+        @keyframes pulse-ring {
+            0% { transform: scale(0.33); opacity: 1; }
+            80%, 100% { transform: scale(2); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-teal-200 selection:text-teal-900">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <i class="fa-solid fa-paper-plane text-teal-600 text-2xl"></i>
+                    <span class="font-bold text-2xl tracking-tight text-slate-900 serif">Wanderlust</span>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#destinations" class="text-slate-600 hover:text-teal-600 font-medium transition">Destinations</a>
+                    <a href="#planner" class="text-slate-600 hover:text-teal-600 font-medium transition">Planner</a>
+                    <button class="bg-teal-600 text-white px-6 py-2 rounded-full font-medium hover:bg-teal-700 transition shadow-lg shadow-teal-600/20">
+                        My Trips
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative h-screen min-h-[600px] flex items-center justify-center overflow-hidden">
+        <!-- Background Image (Generated) -->
+        <div class="absolute inset-0 z-0">
+            <img id="hero-bg" src="" alt="Travel Background" class="w-full h-full object-cover opacity-90">
+            <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-slate-50"></div>
+        </div>
+
+        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto mt-16 animate-fade-in">
+            <span class="inline-block py-1 px-3 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-sm font-semibold mb-6 tracking-wider uppercase">
+                Discover the World
+            </span>
+            <h1 class="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight drop-shadow-lg">
+                Plan your next <br/> <span class="italic text-teal-200">adventure</span>
+            </h1>
+            <p class="text-xl text-slate-100 mb-10 max-w-2xl mx-auto font-light">
+                Create personalized itineraries, discover hidden gems, and manage your travel budget all in one place.
+            </p>
+            
+            <!-- Quick Search Bar -->
+            <div class="bg-white p-2 rounded-full shadow-2xl max-w-2xl mx-auto flex flex-col md:flex-row items-center gap-2 transform hover:scale-[1.01] transition-transform duration-300">
+                <div class="flex-1 flex items-center px-4 h-12 w-full">
+                    <i class="fa-solid fa-location-dot text-slate-400 mr-3"></i>
+                    <input type="text" placeholder="Where do you want to go?" class="w-full outline-none text-slate-700 placeholder-slate-400 bg-transparent" id="hero-input">
+                </div>
+                <div class="h-8 w-[1px] bg-slate-200 hidden md:block"></div>
+                <div class="flex-1 flex items-center px-4 h-12 w-full">
+                    <i class="fa-regular fa-calendar text-slate-400 mr-3"></i>
+                    <input type="date" class="w-full outline-none text-slate-700 bg-transparent" id="hero-date">
+                </div>
+                <button onclick="scrollToPlanner()" class="bg-teal-600 hover:bg-teal-700 text-white h-12 px-8 rounded-full font-semibold transition flex items-center justify-center gap-2 w-full md:w-auto">
+                    Start Planning <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Popular Destinations Grid -->
+    <section id="destinations" class="py-20 px-4 max-w-7xl mx-auto">
+        <div class="flex justify-between items-end mb-12">
+            <div>
+                <h2 class="text-4xl font-bold text-slate-900 mb-2">Trending Destinations</h2>
+                <p class="text-slate-500">Curated spots for your next journey.</p>
+            </div>
+            <button class="text-teal-600 font-semibold hover:text-teal-700 flex items-center gap-2 group">
+                View All <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="destination-grid">
+            <!-- Cards injected via JS -->
+        </div>
+    </section>
+
+    <!-- Interactive Planner Section -->
+    <section id="planner" class="bg-slate-50 py-20 relative">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16">
+                <span class="text-teal-600 font-semibold tracking-wider uppercase text-sm">Itinerary Builder</span>
+                <h2 class="text-4xl font-bold text-slate-900 mt-2">Design Your Perfect Trip</h2>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-8 h-auto lg:h-[800px]">
+                
+                <!-- Left: Controls & List -->
+                <div class="w-full lg:w-1/3 flex flex-col gap-6">
+                    
+                    <!-- Input Form Card -->
+                    <div class="bg-white p-6 rounded-2xl shadow-xl border border-slate-100">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-teal-600"></i> Trip Details
+                        </h3>
+                        <form id="trip-form" onsubmit="generatePlan(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Destination</label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400"></i>
+                                    <input type="text" id="dest-input" required placeholder="e.g., Kyoto, Japan" class="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent outline-none transition">
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Duration</label>
+                                    <select id="duration-input" class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none bg-white">
+                                        <option value="3">3 Days</option>
+                                        <option value="5" selected>5 Days</option>
+                                        <option value="7">7 Days</option>
+                                        <option value="10">10 Days</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Budget</label>
+                                    <select id="budget-input" class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none bg-white">
+                                        <option value="low">Budget</option>
+                                        <option value="medium" selected>Standard</option>
+                                        <option value="high">Luxury</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1">Interests</label>
+                                <div class="flex flex-wrap gap-2" id="interest-tags">
+                                    <!-- Tags generated by JS -->
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full bg-slate-900 text-white py-3 rounded-xl font-semibold hover:bg-slate-800 transition shadow-lg flex justify-center items-center gap-2">
+                                <span id="btn-text">Generate Itinerary</span>
+                                <div id="btn-loader" class="loader hidden w-5 h-5 border-2"></div>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Generated List Preview -->
+                    <div class="bg-white p-6 rounded-2xl shadow-xl border border-slate-100 flex-1 overflow-hidden flex flex-col">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-xl font-bold">Your Itinerary</h3>
+                            <button onclick="resetPlanner()" class="text-xs text-red-500 hover:text-red-600 font-medium">Reset</button>
+                        </div>
+                        <div id="itinerary-list" class="overflow-y-auto flex-1 space-y-4 pr-2">
+                            <div class="text-center text-slate-400 py-10 flex flex-col items-center">
+                                <i class="fa-regular fa-map text-4xl mb-3 opacity-50"></i>
+                                <p>No plans yet. Fill the form to start!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Visual Map Representation -->
+                <div class="w-full lg:w-2/3 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden relative group">
+                    <!-- Simulated Map Container -->
+                    <div id="map-container" class="w-full h-full bg-slate-100 relative overflow-hidden">
+                        <!-- Static Map Image Background -->
+                        <img id="map-bg" src="" class="w-full h-full object-cover opacity-60 grayscale-[30%] transition-all duration-700" alt="Map">
+                        
+                        <!-- Overlay Gradient -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-white/80 via-transparent to-transparent pointer-events-none"></div>
+
+                        <!-- Dynamic Markers Container -->
+                        <div id="markers-layer" class="absolute inset-0">
+                            <!-- Markers injected here -->
+                        </div>
+
+                        <!-- Map Controls UI -->
+                        <div class="absolute bottom-6 right-6 flex flex-col gap-2">
+                            <button class="w-10 h-10 bg-white rounded-lg shadow-lg flex items-center justify-center text-slate-600 hover:text-teal-600 hover:bg-slate-50 transition">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                            <button class="w-10 h-10 bg-white rounded-lg shadow-lg flex items-center justify-center text-slate-600 hover:text-teal-600 hover:bg-slate-50 transition">
+                                <i class="fa-solid fa-minus"></i>
+                            </button>
+                        </div>
+
+                        <!-- Info Card Floating on Map -->
+                        <div id="map-info-card" class="absolute top-6 left-6 bg-white/90 backdrop-blur-md p-4 rounded-xl shadow-lg max-w-xs transform -translate-x-[120%] transition-transform duration-500">
+                            <img id="card-img" src="" class="w-full h-32 object-cover rounded-lg mb-3">
+                            <h4 id="card-title" class="font-bold text-slate-900 text-lg">Location Name</h4>
+                            <p id="card-desc" class="text-sm text-slate-500 mt-1">Description goes here...</p>
+                            <div class="mt-3 flex justify-between items-center">
+                                <span id="card-time" class="text-xs font-semibold bg-teal-100 text-teal-700 px-2 py-1 rounded">Day 1</span>
+                                <button class="text-teal-600 text-sm font-medium hover:underline">View Details</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 py-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div class="col-span-1 md:col-span-2">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="fa-solid fa-paper-plane text-teal-500 text-xl"></i>
+                    <span class="font-bold text-2xl text-white serif">Wanderlust</span>
+                </div>
+                <p class="text-slate-400 max-w-sm mb-6">
+                    Empowering travelers to explore the world with confidence. Plan, book, and experience your dream vacations seamlessly.
+                </p>
+                <div class="flex gap-4">
+                    <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-teal-600 hover:text-white transition"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-teal-600 hover:text-white transition"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-teal-600 hover:text-white transition"><i class="fa-brands fa-facebook-f"></i></a>
+                </div>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-4">Company</h4>
+                <ul class="space-y-2">
+                    <li><a href="#" class="hover:text-teal-400 transition">About Us</a></li>
+                    <li><a href="#" class="hover:text-teal-400 transition">Careers</a></li>
+                    <li><a href="#" class="hover:text-teal-400 transition">Blog</a></li>
+                    <li><a href="#" class="hover:text-teal-400 transition">Press</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-4">Support</h4>
+                <ul class="space-y-2">
+                    <li><a href="#" class="hover:text-teal-400 transition">Help Center</a></li>
+                    <li><a href="#" class="hover:text-teal-400 transition">Safety Information</a></li>
+                    <li><a href="#" class="hover:text-teal-400 transition">Cancellation Options</a></li>
+                    <li><a href="#" class="hover:text-teal-400 transition">Contact Us</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 mt-12 pt-8 border-t border-slate-800 text-center text-sm text-slate-500">
+            &copy; 2026 Wanderlust Inc. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        // --- Data & Configuration ---
+        const interests = [
+            { id: 'culture', label: 'Culture', icon: 'fa-landmark' },
+            { id: 'nature', label: 'Nature', icon: 'fa-tree' },
+            { id: 'food', label: 'Foodie', icon: 'fa-utensils' },
+            { id: 'adventure', label: 'Adventure', icon: 'fa-person-hiking' },
+            { id: 'relax', label: 'Relaxation', icon: 'fa-umbrella-beach' }
+        ];
+
+        const destinationsData = [
+            {
+                id: 1,
+                name: "Santorini, Greece",
+                imagePrompt: "White buildings with blue domes in Santorini Greece overlooking the Aegean sea sunset, high quality photography",
+                desc: "Iconic white-washed buildings and stunning sunsets.",
+                tags: ["Relaxation", "Romance"]
+            },
+            {
+                id: 2,
+                name: "Kyoto, Japan",
+                imagePrompt: "Traditional Japanese temple in Kyoto with cherry blossoms spring season, serene atmosphere, high quality photography",
+                desc: "Ancient temples, traditional tea houses, and gardens.",
+                tags: ["Culture", "History"]
+            },
+            {
+                id: 3,
+                name: "Reykjavik, Iceland",
+                imagePrompt: "Northern lights aurora borealis over Reykjavik Iceland landscape, winter night, dramatic mountains, high quality photography",
+                desc: "Gateway to nature's wonders like geysers and glaciers.",
+                tags: ["Adventure", "Nature"]
+            }
+        ];
+
+        let selectedInterests = new Set();
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initHeroImages();
+            renderDestinations();
+            renderInterestTags();
+            
+            // Navbar scroll effect
+            window.addEventListener('scroll', () => {
+                const nav = document.getElementById('navbar');
+                if (window.scrollY > 50) {
+                    nav.classList.add('bg-white/90', 'backdrop-blur-md', 'shadow-sm');
+                } else {
+                    nav.classList.remove('bg-white/90', 'backdrop-blur-md', 'shadow-sm');
+                }
+            });
+        });
+
+        // --- Image Generation Helper ---
+        async function generateImage(prompt) {
+            try {
+                // Using the provided tool
+                const response = await image_gen({ prompt: prompt });
+                return response.url; // Assuming response structure based on typical APIs
+            } catch (error) {
+                console.error("Image generation failed:", error);
+                // Fallback to a reliable placeholder service if API fails or for speed in demo
+                return `https://placehold.co/600x400/e2e8f0/1e293b?text=${encodeURIComponent(prompt.split(',')[0])}`;
+            }
+        }
+
+        // --- Render Functions ---
+
+        async function initHeroImages() {
+            const heroImg = document.getElementById('hero-bg');
+            const mapImg = document.getElementById('map-bg');
+            
+            // Generate Hero Image
+            const heroUrl = await generateImage("Cinematic wide shot of a traveler looking at a beautiful mountain valley landscape, golden hour lighting, inspirational, 8k resolution");
+            heroImg.src = heroUrl;
+
+            // Generate Map Background (Abstract Map Style)
+            const mapUrl = await generateImage("Stylized abstract map texture, light colors, minimalistic, topographic lines, soft blue and beige tones, high detail");
+            mapImg.src = mapUrl;
+        }
+
+        async function renderDestinations() {
+            const grid = document.getElementById('destination-grid');
+            
+            for (const dest of destinationsData) {
+                const imgUrl = await generateImage(dest.imagePrompt);
+                
+                const card = document.createElement('div');
+                card.className = "group relative bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 cursor-pointer";
+                card.innerHTML = `
+                    <div class="h-64 overflow-hidden relative">
+                        <img src="${imgUrl}" alt="${dest.name}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">
+                            <i class="fa-solid fa-star text-yellow-400 mr-1"></i> 4.9
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex gap-2 mb-3">
+                            ${dest.tags.map(tag => `<span class="text-xs font-medium text-teal-600 bg-teal-50 px-2 py-1 rounded-md">${tag}</span>`).join('')}
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-2">${dest.name}</h3>
+                        <p class="text-slate-500 text-sm line-clamp-2">${dest.desc}</p>
+                        <div class="mt-4 pt-4 border-t border-slate-100 flex justify-between items-center">
+                            <span class="text-slate-400 text-sm"><i class="fa-regular fa-clock mr-1"></i> 5 Days</span>
+                            <button class="text-teal-600 font-semibold text-sm hover:underline">Explore</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            }
+        }
+
+        function renderInterestTags() {
+            const container = document.getElementById('interest-tags');
+            interests.forEach(interest => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-slate-600 hover:border-teal-500 hover:text-teal-600 transition flex items-center gap-2 select-none`;
+                btn.innerHTML = `<i class="fa-solid ${interest.icon}"></i> ${interest.label}`;
+                btn.onclick = () => toggleInterest(btn, interest.id);
+                container.appendChild(btn);
+            });
+        }
+
+        function toggleInterest(btn, id) {
+            if (selectedInterests.has(id)) {
+                selectedInterests.delete(id);
+                btn.classList.remove('bg-teal-50', 'border-teal-500', 'text-teal-700');
+                btn.classList.add('border-slate-200', 'text-slate-600');
+            } else {
+                selectedInterests.add(id);
+                btn.classList.add('bg-teal-50', 'border-teal-500', 'text-teal-700');
+                btn.classList.remove('border-slate-200', 'text-slate-600');
+            }
+        }
+
+        function scrollToPlanner() {
+            document.getElementById('planner').scrollIntoView({ behavior: 'smooth' });
+            // Pre-fill destination if entered in hero
+            const heroVal = document.getElementById('hero-input').value;
+            if(heroVal) document.getElementById('dest-input').value = heroVal;
+        }
+
+        // --- Planner Logic ---
+
+        async function generatePlan(e) {
+            e.preventDefault();
+            
+            const dest = document.getElementById('dest-input').value;
+            const days = parseInt(document.getElementById('duration-input').value);
+            const btnText = document.getElementById('btn-text');
+            const loader = document.getElementById('btn-loader');
+            const listContainer = document.getElementById('itinerary-list');
+
+            if (!dest) return;
+
+            // UI Loading State
+            btnText.textContent = "Planning...";
+            loader.classList.remove('hidden');
+            
+            // Simulate API delay
+            await new Promise(r => setTimeout(r, 1500));
+
+            // Clear previous
+            listContainer.innerHTML = '';
+            document.getElementById('markers-layer').innerHTML = '';
+
+            // Generate Mock Data based on inputs
+            const activities = [];
+            const types = ['Sightseeing', 'Food Tour', 'Hiking', 'Museum', 'Shopping', 'Beach'];
+            
+            for (let i = 1; i <= days; i++) {
+                const dayActivities = [];
+                const numActs = 2 + Math.floor(Math.random() * 2); // 2-3 activities per day
+                
+                for (let j = 0; j < numActs; j++) {
+                    const type = types[Math.floor(Math.random() * types.length)];
+                    // Generate specific image for this activity
+                    const actImgPrompt = `${type} activity in ${dest}, vibrant colors, travel photography style`;
+                    const actImg = await generateImage(actImgPrompt);
+                    
+                    dayActivities.push({
+                        time: `${9 + (j*3)}:00 AM`,
+                        title: `${type} at ${dest} Landmark ${j+1}`,
+                        desc: `Experience the best of local ${type.toLowerCase()} culture.`,
+                        img: actImg,
+                        day: i
+                    });
+                }
+                activities.push({ day: i, items: dayActivities });
+            }
+
+            // Render List
+            activities.forEach((day, index) => {
+                const dayEl = document.createElement('div');
+                dayEl.className = "mb-6 animate-slide-in";
+                dayEl.style.animationDelay = `${index * 0.1}s`;
+                
+                let itemsHtml = day.items.map((item, idx) => `
+                    <div class="flex gap-4 mb-4 group cursor-pointer" onmouseenter="highlightMarker(${index}, ${idx})" onmouseleave="hideMarkerInfo()">
+                        <div class="flex flex-col items-center min-w-[60px]">
+                            <span class="text-xs font-bold text-slate-400">${item.time}</span>
+                            <div class="w-2 h-2 rounded-full bg-teal-500 mt-1.5 group-hover:scale-150 transition-transform"></div>
+                            <div class="w-0.5 h-full bg-slate-100 mt-1 last:hidden"></div>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-slate-100 shadow-sm flex-1 hover:shadow-md transition-shadow hover:border-teal-200">
+                            <h5 class="font-bold text-slate-800 text-sm">${item.title}</h5>
+                            <p class="text-xs text-slate-500 mt-1">${item.desc}</p>
+                        </div>
+                    </div>
+                `).join('');
+
+                dayEl.innerHTML = `
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="bg-slate-900 text-white text-xs font-bold px-2 py-1 rounded">DAY ${day.day}</span>
+                        <h4 class="font-bold text-slate-700">Exploration</h4>
+                    </div>
+                    <div class="pl-2">
+                        ${itemsHtml}
+                    </div>
+                `;
+                listContainer.appendChild(dayEl);
+
+                // Add Markers to Map
+                day.items.forEach((item, idx) => {
+                    addMapMarker(item, index, idx);
+                });
+            });
+
+            // Reset Button
+            btnText.textContent = "Generate Itinerary";
+            loader.classList.add('hidden');
+        }
+
+        function addMapMarker(item, dayIdx, itemIdx) {
+            const layer = document.getElementById('markers-layer');
+            
+            // Random position for demo purposes (in real app, use lat/lng)
+            const top = 20 + Math.random() * 60;
+            const left = 20 + Math.random() * 60;
+
+            const marker = document.createElement('div');
+            marker.className = "absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer group z-10";
+            marker.style.top = `${top}%`;
+            marker.style.left = `${left}%`;
+            marker.id = `marker-${dayIdx}-${itemIdx}`;
+            
+            marker.innerHTML = `
+                <div class="relative flex items-center justify-center w-8 h-8">
+                    <div class="absolute w-8 h-8 bg-teal-500 rounded-full opacity-20 marker-pulse"></div>
+                    <div class="w-3 h-3 bg-teal-600 rounded-full border-2 border-white shadow-lg group-hover:scale-125 transition-transform"></div>
+                </div>
+                <div class="absolute top-full left-1/2 -translate-x-1/2 mt-1 bg-white px-2 py-1 rounded shadow text-[10px] font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                    ${item.title}
+                </div>
+            `;
+
+            marker.onclick = () => showMapCard(item);
+            layer.appendChild(marker);
+        }
+
+        function showMapCard(item) {
+            const card = document.getElementById('map-info-card');
+            document.getElementById('card-img').src = item.img;
+            document.getElementById('card-title').textContent = item.title;
+            document.getElementById('card-desc').textContent = item.desc;
+            document.getElementById('card-time').textContent = `Day ${item.day} • ${item.time}`;
+            
+            card.classList.remove('-translate-x-[120%]');
+        }
+
+        function highlightMarker(dayIdx, itemIdx) {
+            // Simple visual feedback logic could go here
+            const marker = document.getElementById(`marker-${dayIdx}-${itemIdx}`);
+            if(marker) {
+                marker.querySelector('.bg-teal-600').classList.add('scale-150', 'bg-red-500');
+                setTimeout(() => {
+                    marker.querySelector('.bg-teal-600').classList.remove('scale-150', 'bg-red-500');
+                }, 500);
+            }
+        }
+
+        function hideMarkerInfo() {
+            // Optional: Hide card when leaving list item
+            // document.getElementById('map-info-card').classList.add('-translate-x-[120%]');
+        }
+
+        function resetPlanner() {
+            document.getElementById('itinerary-list').innerHTML = `
+                <div class="text-center text-slate-400 py-10 flex flex-col items-center">
+                    <i class="fa-regular fa-map text-4xl mb-3 opacity-50"></i>
+                    <p>No plans yet. Fill the form to start!</p>
+                </div>
+            `;
+            document.getElementById('markers-layer').innerHTML = '';
+            document.getElementById('map-info-card').classList.add('-translate-x-[120%]');
+        }
+
+    </script>
+</body>
+</html>
 
