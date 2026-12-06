@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wanderlust - AI Travel Planner</title>
+    <title>WAYVIA - Travel Planner</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -105,7 +105,7 @@
             <div class="flex justify-between items-center h-20">
                 <div class="flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
                     <i class="fa-solid fa-paper-plane text-teal-600 text-2xl"></i>
-                    <span class="font-bold text-2xl tracking-tight text-slate-900 serif">Wanderlust</span>
+                    <span class="font-bold text-2xl tracking-tight text-slate-900 serif">WAYVIA</span>
                 </div>
                 <div class="hidden md:flex space-x-8 items-center">
                     <a href="#destinations" class="text-slate-600 hover:text-teal-600 font-medium transition">Destinations</a>
@@ -120,9 +120,9 @@
 
     <!-- Hero Section -->
     <header class="relative h-screen min-h-[600px] flex items-center justify-center overflow-hidden">
-        <!-- Background Image (Generated) -->
+        <!-- Background Image (Using provided URL) -->
         <div class="absolute inset-0 z-0">
-            <img id="hero-bg" src="" alt="Travel Background" class="w-full h-full object-cover opacity-90">
+            <img id="hero-bg" src="https://cdn.shopify.com/s/files/1/0848/5630/7961/files/Gemini_Generated_Image_ljyuvkljyuvkljyu_3.jpg?v=1796572565" alt="Travel Background" class="w-full h-full object-cover opacity-90">
             <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-slate-50"></div>
         </div>
 
@@ -252,8 +252,8 @@
                 <div class="w-full lg:w-2/3 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden relative group">
                     <!-- Simulated Map Container -->
                     <div id="map-container" class="w-full h-full bg-slate-100 relative overflow-hidden">
-                        <!-- Static Map Image Background -->
-                        <img id="map-bg" src="" class="w-full h-full object-cover opacity-60 grayscale-[30%] transition-all duration-700" alt="Map">
+                        <!-- Static Map Image Background (Using provided URL) -->
+                        <img id="map-bg" src="https://cdn.shopify.com/s/files/1/0848/5630/7961/files/Gemini_Generated_Image_ljyuvkljyuvkljyu_2.jpg?v=1796572573" class="w-full h-full object-cover opacity-60 grayscale-[30%] transition-all duration-700" alt="Map">
                         
                         <!-- Overlay Gradient -->
                         <div class="absolute inset-0 bg-gradient-to-t from-white/80 via-transparent to-transparent pointer-events-none"></div>
@@ -295,7 +295,7 @@
             <div class="col-span-1 md:col-span-2">
                 <div class="flex items-center gap-2 mb-4">
                     <i class="fa-solid fa-paper-plane text-teal-500 text-xl"></i>
-                    <span class="font-bold text-2xl text-white serif">Wanderlust</span>
+                    <span class="font-bold text-2xl text-white serif">WAYVIA</span>
                 </div>
                 <p class="text-slate-400 max-w-sm mb-6">
                     Empowering travelers to explore the world with confidence. Plan, book, and experience your dream vacations seamlessly.
@@ -326,7 +326,7 @@
             </div>
         </div>
         <div class="max-w-7xl mx-auto px-4 mt-12 pt-8 border-t border-slate-800 text-center text-sm text-slate-500">
-            &copy; 2026 Wanderlust Inc. All rights reserved.
+            &copy; 2026 WAYVIA Inc. All rights reserved.
         </div>
     </footer>
 
@@ -340,25 +340,32 @@
             { id: 'relax', label: 'Relaxation', icon: 'fa-umbrella-beach' }
         ];
 
+        // Using provided images for destinations
+        const destinationImages = [
+            "https://cdn.shopify.com/s/files/1/0848/5630/7961/files/Gemini_Generated_Image_ljyuvkljyuvkljyu.jpg?v=1796572581",
+            "https://cdn.shopify.com/s/files/1/0848/5630/7961/files/Gemini_Generated_Image_ljyuvkljyuvkljyu_1.jpg?v=1796572577",
+            "https://cdn.shopify.com/s/files/1/0848/5630/7961/files/Gemini_Generated_Image_ljyuvkljyuvkljyu_3.jpg?v=1796572565"
+        ];
+
         const destinationsData = [
             {
                 id: 1,
                 name: "Santorini, Greece",
-                imagePrompt: "White buildings with blue domes in Santorini Greece overlooking the Aegean sea sunset, high quality photography",
+                image: destinationImages[0],
                 desc: "Iconic white-washed buildings and stunning sunsets.",
                 tags: ["Relaxation", "Romance"]
             },
             {
                 id: 2,
                 name: "Kyoto, Japan",
-                imagePrompt: "Traditional Japanese temple in Kyoto with cherry blossoms spring season, serene atmosphere, high quality photography",
+                image: destinationImages[1],
                 desc: "Ancient temples, traditional tea houses, and gardens.",
                 tags: ["Culture", "History"]
             },
             {
                 id: 3,
                 name: "Reykjavik, Iceland",
-                imagePrompt: "Northern lights aurora borealis over Reykjavik Iceland landscape, winter night, dramatic mountains, high quality photography",
+                image: destinationImages[2],
                 desc: "Gateway to nature's wonders like geysers and glaciers.",
                 tags: ["Adventure", "Nature"]
             }
@@ -368,7 +375,6 @@
 
         // --- Initialization ---
         document.addEventListener('DOMContentLoaded', () => {
-            initHeroImages();
             renderDestinations();
             renderInterestTags();
             
@@ -383,45 +389,17 @@
             });
         });
 
-        // --- Image Generation Helper ---
-        async function generateImage(prompt) {
-            try {
-                // Using the provided tool
-                const response = await image_gen({ prompt: prompt });
-                return response.url; // Assuming response structure based on typical APIs
-            } catch (error) {
-                console.error("Image generation failed:", error);
-                // Fallback to a reliable placeholder service if API fails or for speed in demo
-                return `https://placehold.co/600x400/e2e8f0/1e293b?text=${encodeURIComponent(prompt.split(',')[0])}`;
-            }
-        }
-
         // --- Render Functions ---
-
-        async function initHeroImages() {
-            const heroImg = document.getElementById('hero-bg');
-            const mapImg = document.getElementById('map-bg');
-            
-            // Generate Hero Image
-            const heroUrl = await generateImage("Cinematic wide shot of a traveler looking at a beautiful mountain valley landscape, golden hour lighting, inspirational, 8k resolution");
-            heroImg.src = heroUrl;
-
-            // Generate Map Background (Abstract Map Style)
-            const mapUrl = await generateImage("Stylized abstract map texture, light colors, minimalistic, topographic lines, soft blue and beige tones, high detail");
-            mapImg.src = mapUrl;
-        }
 
         async function renderDestinations() {
             const grid = document.getElementById('destination-grid');
             
             for (const dest of destinationsData) {
-                const imgUrl = await generateImage(dest.imagePrompt);
-                
                 const card = document.createElement('div');
                 card.className = "group relative bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 cursor-pointer";
                 card.innerHTML = `
                     <div class="h-64 overflow-hidden relative">
-                        <img src="${imgUrl}" alt="${dest.name}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <img src="${dest.image}" alt="${dest.name}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
                         <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">
                             <i class="fa-solid fa-star text-yellow-400 mr-1"></i> 4.9
                         </div>
@@ -501,15 +479,22 @@
             const activities = [];
             const types = ['Sightseeing', 'Food Tour', 'Hiking', 'Museum', 'Shopping', 'Beach'];
             
+            // Use provided images for itinerary items as well
+            const itineraryImages = [
+                "https://cdn.shopify.com/s/files/1/0848/5630/7961/files/Gemini_Generated_Image_ljyuvkljyuvkljyu.jpg?v=1796572581",
+                "https://cdn.shopify.com/s/files/1/0848/5630/7961/files/Gemini_Generated_Image_ljyuvkljyuvkljyu_1.jpg?v=1796572577",
+                "https://cdn.shopify.com/s/files/1/0848/5630/7961/files/Gemini_Generated_Image_ljyuvkljyuvkljyu_3.jpg?v=1796572565",
+                "https://cdn.shopify.com/s/files/1/0848/5630/7961/files/Gemini_Generated_Image_ljyuvkljyuvkljyu_2.jpg?v=1796572573"
+            ];
+
             for (let i = 1; i <= days; i++) {
                 const dayActivities = [];
                 const numActs = 2 + Math.floor(Math.random() * 2); // 2-3 activities per day
                 
                 for (let j = 0; j < numActs; j++) {
                     const type = types[Math.floor(Math.random() * types.length)];
-                    // Generate specific image for this activity
-                    const actImgPrompt = `${type} activity in ${dest}, vibrant colors, travel photography style`;
-                    const actImg = await generateImage(actImgPrompt);
+                    // Cycle through provided images
+                    const actImg = itineraryImages[(i + j) % itineraryImages.length];
                     
                     dayActivities.push({
                         time: `${9 + (j*3)}:00 AM`,
@@ -631,4 +616,3 @@
     </script>
 </body>
 </html>
-
