@@ -122,7 +122,7 @@
         
         .marquee-track {
             display: inline-flex;
-            animation: scroll-left 50s linear infinite;
+            animation: scroll-left 40s linear infinite;
             will-change: transform;
         }
 
@@ -260,7 +260,7 @@
         </div>
     </header>
 
-    <!-- Moving Video Ribbon (Seamless Loop) -->
+    <!-- Moving Video Ribbon (Seamless Loop - No Adjacent Duplicates) -->
     <section class="py-16 bg-forest-dark overflow-hidden relative">
         <!-- Fade edges for smooth look -->
         <div class="absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-forest-dark to-transparent z-10 pointer-events-none"></div>
@@ -268,7 +268,7 @@
         
         <div class="marquee-wrapper">
             <div class="marquee-track">
-                <!-- Original Set -->
+                <!-- Original Set (Unique Order) -->
                 <div class="video-card">
                     <video autoplay muted loop playsinline>
                         <source src="https://cdn.shopify.com/videos/c/o/v/41ef311e54464cf9a243898f8971970a.mp4" type="video/mp4">
@@ -287,15 +287,10 @@
                 <div class="video-card">
                     <video autoplay muted loop playsinline>
                         <source src="https://cdn.shopify.com/videos/c/o/v/68e9c5c0480f4590898dfd199eb4f0e8.mp4" type="video/mp4">
-                    </video>
-                </div>
-                <div class="video-card">
-                    <video autoplay muted loop playsinline>
-                        <source src="https://cdn.shopify.com/videos/c/o/v/41ef311e54464cf9a243898f8971970a.mp4" type="video/mp4">
                     </video>
                 </div>
 
-                <!-- Duplicate Set for Seamless Loop -->
+                <!-- Duplicate Set (Same Order for Seamless Loop) -->
                 <div class="video-card">
                     <video autoplay muted loop playsinline>
                         <source src="https://cdn.shopify.com/videos/c/o/v/41ef311e54464cf9a243898f8971970a.mp4" type="video/mp4">
@@ -314,11 +309,6 @@
                 <div class="video-card">
                     <video autoplay muted loop playsinline>
                         <source src="https://cdn.shopify.com/videos/c/o/v/68e9c5c0480f4590898dfd199eb4f0e8.mp4" type="video/mp4">
-                    </video>
-                </div>
-                <div class="video-card">
-                    <video autoplay muted loop playsinline>
-                        <source src="https://cdn.shopify.com/videos/c/o/v/41ef311e54464cf9a243898f8971970a.mp4" type="video/mp4">
                     </video>
                 </div>
             </div>
@@ -770,17 +760,17 @@
         // Register ScrollTrigger
         gsap.registerPlugin(ScrollTrigger);
 
-        // Remove Loader
+        // Remove Loader after 1 second
         window.addEventListener('load', () => {
-            const loader = document.getElementById('loader');
             setTimeout(() => {
+                const loader = document.getElementById('loader');
                 loader.style.opacity = '0';
                 setTimeout(() => {
                     loader.style.display = 'none';
                     // Trigger Hero Animations after loader
                     initHeroAnimations();
                 }, 800);
-            }, 1500);
+            }, 1000);
         });
 
         // Hero Animations
